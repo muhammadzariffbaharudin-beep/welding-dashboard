@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMAW Welding Quality Monitoring Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* 1. LIGHT THEME CONFIGURATION (The entire page canvas background) */
+        body { 
+            background-color: #f8f9fa; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding-top: 20px; 
+            padding-bottom: 40px; 
+        }
+        
+        /* 2. CARD THEME CONFIGURATION (Crisp white panels with dark text) */
+        .panel-card { 
+            background: #ffffff; 
+            border: 1px solid #dee2e6;
+            border-radius: 8px; 
+            padding: 24px; 
+            margin-bottom: 24px; 
+            color: #212529;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .section-title { 
+            border-bottom: 2px solid #000000; 
+            padding-bottom: 8px; 
+            color: #000000; 
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .text-muted-custom { color: #495057 !important; }
+        
+        /* UNIFORM PROFILE MEMBER GRID LAYOUT STYLING */
+        .member-box { 
+            background: #f1f3f5; 
+            padding: 12px; 
+            border-radius: 6px; 
+            border: 1px solid #e9ecef;
+            height: 140px; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .member-info {
+            flex: 1;
+            padding-right: 10px;
+            overflow: hidden;
+        }
+
+        .member-name-text {
+            font-size: 0.85rem;
+            font-weight: bold;
+            line-height: 1.2;
+            margin-bottom: 4px;
+            word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* PHOTO FRAMEWORK STYLING */
+        .member-img { 
+            width: 110px;        
+            height: 115px;       
+            object-fit: cover;   
+            object-position: center top;
+            border-radius: 6px; 
+            border: 1px solid #dee2e6; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+            flex-shrink: 0;
+        }
+
+        /* LIGHT MODE THEMED CONTAINER BOXES FOR THE CHARTS */
+        .light-chart-container {
+            background-color: #ffffff;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        
+        /* Custom Scrollbar for Data Tables */
+        .table-responsive-custom {
+            max-height: 380px; 
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+        }
+        .table-responsive-custom::-webkit-scrollbar { width: 8px; }
+        .table-responsive-custom::-webkit-scrollbar-track { background: #f8f9fa; }
+        .table-responsive-custom::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="panel-card bg-white border border-2">
+        <h2 class="mb-1 text-dark">GMAW Process Quality Monitoring Dashboard</h2>
+        <p class="lead text-muted small">Course: BMIK 2124 — Electrical Welding Equipment | Universiti Teknikal Malaysia Melaka</p>
+        <hr class="my-3" style="border-top: 1px solid #dee2e6;">
+        
+        <h6 class="text-uppercase tracking-wider text-primary mb-3">Project Team Members & Roles</h6>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <div class="member-box">
+                    <div class="member-info">
+                        <div class="member-name-text text-dark">MUHAMMAD FARISH IMRAN BIN AZIZI</div>
+                        <span class="badge bg-light text-secondary border mb-1">B142510248</span>
+                        <small class="text-primary d-block fw-semibold">Electrical Engineer</small>
+                    </div>
+                    <img src="USTAZ.jpg" alt="Electrical Analyst Photo" class="member-img">
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="member-box">
+                    <div class="member-info">
+                        <div class="member-name-text text-dark">MUHAMMAD BAIHAKI FIRDHAUS BIN ISHAK</div>
+                        <span class="badge bg-light text-secondary border mb-1">B142510222</span>
+                        <small class="text-primary d-block fw-semibold">Mechanical Analyst</small>
+                    </div>
+                    <img src="kiki.jpg" alt="Thermal Analyst Photo" class="member-img">
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="member-box">
+                    <div class="member-info">
+                        <div class="member-name-text text-dark">HAZIQ AFIF BIN OSMAL AGUNG</div>
+                        <span class="badge bg-light text-secondary border mb-1">B142510250</span>
+                        <small class="text-primary d-block fw-semibold">Thermal Analyst</small>
+                    </div>
+                     <img src="botak.jpg" alt="Dashboard Designer Photo" class="member-img">
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="member-box">
+                    <div class="member-info">
+                        <div class="member-name-text text-dark">MUHAMMAD ZARIFF BIN BAHARUDIN</div>
+                        <span class="badge bg-light text-secondary border mb-1">B142510235</span>
+                        <small class="text-primary d-block fw-semibold">Data Dashboard Designer</small>
+                    </div>
+                    <img src="tek.jpg" alt="Dashboard Designer Photo" class="member-img">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <h4 class="section-title"><b> Source Introduction</b></h4>
+        <p class="text-muted-custom">This web dashboard acts as a centralized engineering monitoring system for a Gas Metal Arc Welding (GMAW) operation. It integrates data from multiple sensing methods: electrical measurements tracked via clamp meters, thermal profiles captured by infrared cameras, and force-displacement properties analyzed using mechanical sensors. This enables production managers to analyze weld stability and optimize parameters seamlessly.</p>
+    </div>
+
+    <div class="panel-card">
+        <h4 class="section-title"><b>Electrical Analysis & Correlations</b></b></h4>
+        <p><strong>Safe Clamp Meter Measurement Procedure Summary:</strong></p>
+        <ol class="text-muted-custom">
+            <li>Equip necessary PPE (welding helmet, insulated gloves, safety shoes).</li>
+            <li>Inspect clamp meter for damage and confirm DC Current (DCA) mode selection.</li>
+            <li>Clamp around exactly <em>one</em> welding cable (electrode or work return) to avoid magnetic cancellations.</li>
+            <li>Initiate welding and record live displays accurately.</li>
+        </ol>
+
+        <h5 class="mt-4 text-primary">Interactive Scatter Plots (Q1c)</h5>
+        <div class="row text-center g-3 mb-4">
+            <div class="col-md-4"><div class="light-chart-container"><canvas id="chartCurrentVoltage"></canvas></div></div>
+            <div class="col-md-4"><div class="light-chart-container"><canvas id="chartCurrentPower"></canvas></div></div>
+            <div class="col-md-4"><div class="light-chart-container"><canvas id="chartCurrentHeat"></canvas></div></div>
+        </div>
+
+        <h5 class="mt-4 text-primary">Table 1: Compiled Electrical Measurements (30 Samples)</h5>
+        <div class="table-responsive-custom">
+            <table class="table table-striped table-hover table-sm mb-0 align-middle">
+                <thead class="table-primary sticky-top">
+                    <tr>
+                        <th>Sample</th><th>Current (A)</th><th>Voltage (V)</th><th>Power (W)</th><th>Heat Input (kJ/mm)</th><th>Resistance (Ω)</th><th>Voltage Drop (V)</th>
+                    </tr>
+                </thead>
+                <tbody id="electricalTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <h4 class="section-title"><b>Thermal Analysis & Statistical Process Control</b></h4>
+        <p><strong>Thermal Camera Operating Principle:</strong> Detects infrared (IR) radiation emitted from the weld zone and converts it into temperature readings. To ensure accurate surface readings for mild steel, emissivity is calibrated to &epsilon; = 0.95.</p>
+        
+        <h5 class="mt-4 text-primary">Statistical Control Charts (X-bar & R Charts)</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><div class="light-chart-container"><canvas id="xBarChart"></canvas></div></div>
+            <div class="col-md-6"><div class="light-chart-container"><canvas id="rChart"></canvas></div></div>
+        </div>
+
+        <h5 class="mt-4 text-primary">Table 2: Temperature Quality Control Data (25 Samples)</h5>
+        <div class="table-responsive-custom">
+            <table class="table table-striped table-hover table-sm mb-0 align-middle">
+                <thead class="table-success sticky-top">
+                    <tr>
+                        <th>Subgroup</th><th>R1 (°C)</th><th>R2 (°C)</th><th>R3 (°C)</th><th>R4 (°C)</th><th>R5 (°C)</th><th>R6 (°C)</th><th>Mean (X̄)</th><th>UCL</th><th>LCL</th><th>CL</th>
+                    </tr>
+                </thead>
+                <tbody id="thermalTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <h4 class="section-title"><b>Mechanical Load & Displacement Monitoring</b></h4>
+        
+        <h5 class="text-primary mb-3">Process Parameter Profiles vs. Welding Stage</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="light-chart-container">
+                    <canvas id="mechanicalLoadChart"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="light-chart-container">
+                    <canvas id="mechanicalDisplacementChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="text-primary">Table 3 : Arc Welding Analyzer vs. LVDT</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped mt-2 align-middle">
+                <thead class="table-primary">
+                    <tr><th>Feature</th><th>Arc Welding Analyzer (Load)</th><th>LVDT (Displacement)</th></tr>
+                </thead>
+                <tbody class="text-muted-custom">
+                    <tr><td><strong>Measured Parameter</strong></td><td>Measures load or force in Newton (N).</td><td>Measures displacement/movement in millimeters (mm).</td></tr>
+                    <tr><td><strong>Operating Principle</strong></td><td>Uses load sensors to detect force profiles.</td><td>Uses electromagnetic induction to track linear shifts.</td></tr>
+                    <tr><td><strong>Application</strong></td><td>Monitors process force stability.</td><td>Tracks thermal expansion, shrinkage, and distortions.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h5 class="mt-4 text-primary">Analysis Findings</h5>
+        <ul class="text-muted-custom">
+            <li><strong>Maximum Displacement:</strong> 1.02 mm occurred at the Arc Stop stage, indicating maximal expansion at the peak thermal load.</li>
+            <li><strong>Final Residual Displacement:</strong> 0.48 mm permanent deformation remains post-cooling.</li>
+            <li><strong>Displacement Recovery Percentage:</strong> 52.94% structural contraction recovery.</li>
+        </ul>
+    </div>
+
+    <div class="panel-card bg-white border border-2 mb-4">
+        <h4 class="section-title text-dark"><b>Recommendations & Conclusion</b></h4>
+        <p class="text-muted-custom mb-0">To establish process control over the manufacturing setup, the production line should enforce fixed automated travel speeds, execute scheduled clamp-meter/sensor calibrations, and require meticulous surface cleaning prior to striking the arc to prevent severe thermal anomalies.</p>
+    </div>
+
+    <footer class="py-4 border-top text-muted mt-5" style="font-size: 0.8rem; line-height: 1.6;">
+        <div class="container">
+            <h6 class="text-uppercase text-dark fw-bold mb-3" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+               <b>REFRENCES</b>
+            </h6>
+            <div class="row">
+                <div class="col-12">
+                    <p class="ps-4 mb-2" style="text-indent: -1.5rem;">
+                        Fluke Corporation. (n.d.). <em>How infrared cameras work</em>. <a href="https://www.fluke.com/en-us/learn/blog/thermal-imaging/how-infrared-cameras-work" target="_blank" class="text-decoration-none text-secondary">https://www.fluke.com/en-us/learn/blog/thermal-imaging/how-infrared-cameras-work</a>
+                    </p>
+                    <p class="ps-4 mb-2" style="text-indent: -1.5rem;">
+                        Japan Welding Engineering Society. (n.d.). <em>Welding simulator: Calculator</em>. <a href="https://www-it.jwes.or.jp/weld_simulator/en/cal2.jsp" target="_blank" class="text-decoration-none text-secondary">https://www-it.jwes.or.jp/weld_simulator/en/cal2.jsp</a>
+                    </p>
+                    <p class="ps-4 mb-2" style="text-indent: -1.5rem;">
+                        Renkeer. (n.d.). <em>What is an infrared sensor?</em>. <a href="https://www.renkeer.com/what-is-an-infrared-sensor/" target="_blank" class="text-decoration-none text-secondary">https://www.renkeer.com/what-is-an-infrared-sensor/</a>
+                    </p>
+                    <p class="ps-4 mb-2" style="text-indent: -1.5rem;">
+                        Tameson. (n.d.). <em>How to use a clamp meter</em>. <a href="https://tameson.com/pages/how-to-use-a-clamp-meter" target="_blank" class="text-decoration-none text-secondary">https://tameson.com/pages/how-to-use-a-clamp-meter</a>
+                    </p>
+                    <p class="ps-4 mb-2" style="text-indent: -1.5rem;">
+                        The Fabricator. (n.d.). <em>Consumables corner: A guide to understanding heat treating and how it affects the weld</em>. <a href="https://www.thefabricator.com/thewelder/article/consumables/consumables-corner-a-guide-to-understanding-heat-treating-and-how-it-affects-the-weld" target="_blank" class="text-decoration-none text-secondary">https://www.thefabricator.com/thewelder/article/consumables/consumables-corner-a-guide-to-understanding-heat-treating-and-how-it-affects-the-weld</a>
+                    </p>
+                    <p class="ps-4 mb-2" style="text-indent: -1.5rem;">
+                        VLAVI. (n.d.). <em>Causes of stress and deformation of metal during welding</em>. <a href="https://vlavi.com/en/news/causes-of-stress-and-deformation-of-metal-during-welding" target="_blank" class="text-decoration-none text-secondary">https://vlavi.com/en/news/causes-of-stress-and-deformation-of-metal-during-welding</a>
+                    </p>
+                    <p class="ps-4 mb-2" style="text-indent: -1.5rem;">
+                        WeldingInfo. (n.d.). <em>DCEN and DCEP polarities</em>. <a href="https://www.weldinginfo.org/welding-technology/dcen-and-dcep-polarities/" target="_blank" class="text-decoration-none text-secondary">https://www.weldinginfo.org/welding-technology/dcen-and-dcep-polarities/</a>
+                    </p>
+                    <p class="ps-4 mb-0" style="text-indent: -1.5rem;">
+                        YesWelder. (n.d.). <em>Polarity in welding explained</em>. <a href="https://yeswelder.com/blogs/yeswelder/polarity-in-welding-explained" target="_blank" class="text-decoration-none text-secondary">https://yeswelder.com/blogs/yeswelder/polarity-in-welding-explained</a>
+                    </p>
+                </div>
+            </div>
+            <hr class="my-3 text-muted">
+            <p class="text-center text-muted-custom mb-0" style="font-size: 0.75rem;">
+                Course: BMIK 2124 — Electrical Welding Equipment | Universiti Teknikal Malaysia Melaka
+            </p>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+// --- FULL ARRAY CONTAINING ALL 30 ELECTRICAL SAMPLES ---
+const electricalData = [
+    {current: 185.2, voltage: 24.8, power: 4592.96, heat: 1.722, res: 0.134, drop: 50.72},
+    {current: 192.6, voltage: 25.1, power: 4834.26, heat: 1.813, res: 0.130, drop: 50.42},
+    {current: 178.4, voltage: 24.2, power: 4317.28, heat: 1.619, res: 0.136, drop: 51.32},
+    {current: 205.8, voltage: 25.9, power: 5330.22, heat: 1.999, res: 0.126, drop: 49.62},
+    {current: 168.3, voltage: 23.7, power: 3988.71, heat: 1.496, res: 0.141, drop: 51.82},
+    {current: 195.2, voltage: 25.3, power: 4938.56, heat: 1.852, res: 0.130, drop: 50.22},
+    {current: 210.4, voltage: 26.1, power: 5491.44, heat: 2.059, res: 0.124, drop: 49.42},
+    {current: 182.7, voltage: 24.5, power: 4476.15, heat: 1.679, res: 0.134, drop: 51.02},
+    {current: 220.1, voltage: 26.7, power: 5876.67, heat: 2.204, res: 0.121, drop: 48.82},
+    {current: 188.5, voltage: 24.7, power: 4655.95, heat: 1.746, res: 0.131, drop: 50.82},
+    {current: 215.3, voltage: 26.5, power: 5705.45, heat: 2.140, res: 0.123, drop: 49.02},
+    {current: 175.2, voltage: 23.9, power: 4187.28, heat: 1.570, res: 0.136, drop: 51.62},
+    {current: 200.6, voltage: 25.6, power: 5135.36, heat: 1.926, res: 0.128, drop: 49.92},
+    {current: 165.8, voltage: 23.4, power: 3879.72, heat: 1.455, res: 0.141, drop: 52.12},
+    {current: 225.4, voltage: 27.0, power: 6085.80, heat: 2.282, res: 0.120, drop: 48.52},
+    {current: 212.5, voltage: 26.3, power: 5588.75, heat: 2.096, res: 0.124, drop: 49.22},
+    {current: 198.3, voltage: 25.4, power: 5036.82, heat: 1.889, res: 0.128, drop: 50.12},
+    {current: 225.7, voltage: 27.1, power: 6116.47, heat: 2.294, res: 0.120, drop: 48.42},
+    {current: 189.6, voltage: 24.9, power: 4721.04, heat: 1.770, res: 0.131, drop: 50.62},
+    {current: 235.2, voltage: 28.0, power: 6585.60, heat: 2.470, res: 0.119, drop: 47.52},
+    {current: 175.8, voltage: 24.0, power: 4219.20, heat: 1.582, res: 0.137, drop: 51.52},
+    {current: 220.4, voltage: 26.8, power: 5906.72, heat: 2.215, res: 0.122, drop: 48.72},
+    {current: 195.5, voltage: 25.3, power: 4946.15, heat: 1.855, res: 0.129, drop: 50.22},
+    {current: 208.9, voltage: 26.0, power: 5431.40, heat: 2.037, res: 0.124, drop: 49.52},
+    {current: 170.2, voltage: 23.8, power: 4050.76, heat: 1.519, res: 0.140, drop: 51.72},
+    {current: 230.8, voltage: 27.5, power: 6347.00, heat: 2.380, res: 0.119, drop: 48.02},
+    {current: 185.9, voltage: 24.8, power: 4610.32, heat: 1.729, res: 0.133, drop: 50.72},
+    {current: 218.3, voltage: 26.6, power: 5806.78, heat: 2.178, res: 0.122, drop: 48.92},
+    {current: 195.0, voltage: 25.2, power: 4914.00, heat: 1.843, res: 0.129, drop: 50.32},
+    {current: 210.1, voltage: 26.2, power: 5504.62, heat: 2.064, res: 0.125, drop: 49.32}
+];
+
+// --- FULL DATASET ARRAY CONTAINING ALL 25 THERMAL SAMPLES ---
+const thermalData = [
+    { s: 1,  r1: 485.2, r2: 490.5, r3: 482.8, r4: 488.6, r5: 492.1, r6: 486.4, mean: 487.60 },
+    { s: 2,  r1: 492.4, r2: 498.1, r3: 490.2, r4: 495.6, r5: 500.3, r6: 494.2, mean: 495.13 },
+    { s: 3,  r1: 498.6, r2: 504.2, r3: 496.5, r4: 501.8, r5: 506.4, r6: 500.1, mean: 501.27 },
+    { s: 4,  r1: 505.4, r2: 512.3, r3: 502.1, r4: 510.4, r5: 514.2, r6: 507.8, mean: 508.70 },
+    { s: 5,  r1: 480.2, r2: 485.4, r3: 478.1, r4: 482.6, r5: 486.9, r6: 481.3, mean: 482.42 },
+    { s: 6,  r1: 488.5, r2: 493.2, r3: 486.4, r4: 490.8, r5: 494.7, r6: 489.1, mean: 490.45 },
+    { s: 7,  r1: 515.4, r2: 522.6, r3: 512.1, r4: 518.3, r5: 523.4, r6: 516.2, mean: 518.00 },
+    { s: 8,  r1: 500.2, r2: 506.4, r3: 498.5, r4: 503.2, r5: 507.6, r6: 501.4, mean: 502.88 },
+    { s: 9,  r1: 494.5, r2: 501.2, r3: 492.6, r4: 497.8, r5: 502.4, r6: 495.9, mean: 497.40 },
+    { s: 10, r1: 488.2, r2: 493.5, r3: 485.4, r4: 490.2, r5: 494.8, r6: 489.3, mean: 490.23 },
+    { s: 11, r1: 492.6, r2: 497.8, r3: 489.5, r4: 495.2, r5: 501.4, r6: 493.6, mean: 495.02 },
+    { s: 12, r1: 496.4, r2: 502.5, r3: 494.1, r4: 499.6, r5: 504.3, r6: 498.2, mean: 499.18 },
+    { s: 13, r1: 498.2, r2: 504.6, r3: 495.4, r4: 501.2, r5: 505.4, r6: 499.5, mean: 500.72 },
+    { s: 14, r1: 484.5, r2: 489.2, r3: 481.6, r4: 486.3, r5: 490.4, r6: 485.1, mean: 486.18 },
+    { s: 15, r1: 486.2, r2: 492.4, r3: 484.1, r4: 489.5, r5: 493.8, r6: 487.6, mean: 488.93 },
+    { s: 16, r1: 510.4, r2: 516.8, r3: 508.2, r4: 513.5, r5: 518.4, r6: 511.9, mean: 513.20 },
+    { s: 17, r1: 524.6, r2: 531.5, r3: 522.4, r4: 528.1, r5: 533.4, r6: 526.2, mean: 527.70 },
+    { s: 18, r1: 490.5, r2: 496.2, r3: 488.1, r4: 493.4, r5: 497.8, r6: 491.5, mean: 492.92 },
+    { s: 19, r1: 484.6, r2: 490.2, r3: 482.4, r4: 487.5, r5: 491.6, r6: 485.4, mean: 486.95 },
+    { s: 20, r1: 498.2, r2: 503.4, r3: 495.1, r4: 500.6, r5: 504.8, r6: 499.3, mean: 500.23 },
+    { s: 21, r1: 475.2, r2: 480.5, r3: 472.8, r4: 478.6, r5: 482.1, r6: 476.4, mean: 477.60 },
+    { s: 22, r1: 518.6, r2: 522.4, r3: 515.8, r4: 520.2, r5: 524.5, r6: 519.1, mean: 520.10 },
+    { s: 23, r1: 450.8, r2: 455.6, r3: 448.5, r4: 452.8, r5: 456.2, r6: 451.4, mean: 452.55 },
+    { s: 24, r1: 495.5, r2: 500.2, r3: 492.8, r4: 498.4, r5: 502.1, r6: 496.7, mean: 497.62 },
+    { s: 25, r1: 528.4, r2: 532.6, r3: 525.8, r4: 530.2, r5: 534.5, r6: 529.1, mean: 530.10 }
+];
+
+// Populate Table 1 Dynamic Loop
+const eTbody = document.getElementById('electricalTableBody');
+electricalData.forEach((row, index) => {
+    eTbody.innerHTML += `<tr>
+        <td><strong>${index + 1}</strong></td>
+        <td>${row.current.toFixed(1)}</td>
+        <td>${row.voltage.toFixed(1)}</td>
+        <td>${row.power.toFixed(2)}</td>
+        <td>${row.heat.toFixed(3)}</td>
+        <td>${row.res.toFixed(3)}</td>
+        <td>${row.drop.toFixed(2)}</td>
+    </tr>`;
+});
+
+// Populate Table 2 Dynamic Loop
+const tTbody = document.getElementById('thermalTableBody');
+thermalData.forEach((row) => {
+    tTbody.innerHTML += `<tr>
+        <td><strong>${row.s}</strong></td>
+        <td>${row.r1.toFixed(1)}</td>
+        <td>${row.r2.toFixed(1)}</td>
+        <td>${row.r3.toFixed(1)}</td>
+        <td>${row.r4.toFixed(1)}</td>
+        <td>${row.r5.toFixed(1)}</td>
+        <td>${row.r6.toFixed(1)}</td>
+        <td><mark class="px-1 fw-bold bg-light">${row.mean.toFixed(2)}</mark></td>
+        <td>501.25</td>
+        <td>492.73</td>
+        <td>496.99</td>
+    </tr>`;
+});
+
+// Map scatter data points
+const scatterIV = electricalData.map(d => ({x: d.current, y: d.voltage}));
+const scatterIP = electricalData.map(d => ({x: d.current, y: d.power}));
+const scatterIH = electricalData.map(d => ({x: d.current, y: d.heat}));
+
+const lightChartOptions = {
+    responsive: true,
+    animation: { duration: 1500, easing: 'easeInOutQuart' },
+    plugins: {
+        legend: { labels: { color: '#212529', font: { weight: '500' } } }
+    },
+    scales: {
+        x: {
+            grid: { color: '#e9ecef' },
+            ticks: { color: '#495057' },
+            title: { display: true, text: 'Current (A)', color: '#212529', font: { weight: 'bold' } }
+        },
+        y: { grid: { color: '#e9ecef' }, ticks: { color: '#495057' } }
+    }
+};
+
+new Chart(document.getElementById('chartCurrentVoltage'), {
+    type: 'scatter',
+    data: { datasets: [{ label: 'Current vs Voltage', data: scatterIV, backgroundColor: '#0d6efd' }] },
+    options: {
+        ...lightChartOptions,
+        scales: {
+            ...lightChartOptions.scales,
+            y: { ...lightChartOptions.scales.y, title: { display: true, text: 'Voltage (V)', color: '#212529', font: { weight: 'bold' } } }
+        }
+    }
+});
+
+new Chart(document.getElementById('chartCurrentPower'), {
+    type: 'scatter',
+    data: { datasets: [{ label: 'Current vs Power', data: scatterIP, backgroundColor: '#dc3545' }] },
+    options: {
+        ...lightChartOptions,
+        scales: {
+            ...lightChartOptions.scales,
+            y: { ...lightChartOptions.scales.y, title: { display: true, text: 'Power (W)', color: '#212529', font: { weight: 'bold' } } }
+        }
+    }
+});
+
+new Chart(document.getElementById('chartCurrentHeat'), {
+    type: 'scatter',
+    data: { datasets: [{ label: 'Current vs Heat Input', data: scatterIH, backgroundColor: '#198754' }] },
+    options: {
+        ...lightChartOptions,
+        scales: {
+            ...lightChartOptions.scales,
+            y: { ...lightChartOptions.scales.y, title: { display: true, text: 'Heat Input (kJ/mm)', color: '#212529', font: { weight: 'bold' } } }
+        }
+    }
+});
+
+// Map sample values for rendering the lines
+const sampleLabels = thermalData.map(d => d.s);
+const sampleMeans = thermalData.map(d => d.mean);
+
+new Chart(document.getElementById('xBarChart'), {
+    type: 'line',
+    data: {
+        labels: sampleLabels,
+        datasets: [
+            { label: 'Sample Mean (X-bar)', data: sampleMeans, borderColor: '#0d6efd', tension: 0.1 },
+            { label: 'UCL (501.25)', data: Array(25).fill(501.25), borderColor: '#dc3545', borderDash: [5, 5], pointRadius: 0 },
+            { label: 'CL (496.99)', data: Array(25).fill(496.99), borderColor: '#198754', pointRadius: 0 },
+            { label: 'LCL (492.73)', data: Array(25).fill(492.73), borderColor: '#dc3545', borderDash: [5, 5], pointRadius: 0 }
+        ]
+    },
+    options: {
+        responsive: true,
+        animation: { duration: 1500, easing: 'easeInOutQuart' },
+        plugins: { 
+            title: { display: true, text: 'X-Bar Temperature Control Chart', color: '#212529', font: { size: 14, weight: 'bold' } },
+            legend: { labels: { color: '#212529' } }
+        },
+        scales: {
+            x: { grid: { color: '#e9ecef' }, ticks: { color: '#495057' } },
+            y: { grid: { color: '#e9ecef' }, ticks: { color: '#495057' } }
+        }
+    }
+});
+
+new Chart(document.getElementById('rChart'), {
+    type: 'line',
+    data: {
+        labels: sampleLabels,
+        datasets: [
+            { label: 'Sample Range (R)', data: [8.5, 9.1, 6.3, 11.5, 6.5, 6.5, 9.3, 7.4, 7.9, 6.4, 12.2, 10.3, 7.1, 5.2, 8.4, 9.1, 14.2, 8.1, 7.3, 6.1, 9.3, 8.2, 7.4, 9.1, 6.2], borderColor: '#198754', tension: 0.1 },
+            { label: 'UCL (17.68)', data: Array(25).fill(17.68), borderColor: '#dc3545', borderDash: [5, 5], pointRadius: 0 },
+            { label: 'CL (8.82)', data: Array(25).fill(8.82), borderColor: '#198754', pointRadius: 0 },
+            { label: 'LCL (0.00)', data: Array(25).fill(0), borderColor: '#dc3545', borderDash: [5, 5], pointRadius: 0 }
+        ]
+    },
+    options: {
+        responsive: true,
+        animation: { duration: 1500, easing: 'easeInOutQuart' },
+        plugins: { 
+            title: { display: true, text: 'R Range Control Chart', color: '#212529', font: { size: 14, weight: 'bold' } },
+            legend: { labels: { color: '#212529' } }
+        },
+        scales: {
+            x: { grid: { color: '#e9ecef' }, ticks: { color: '#495057' } },
+            y: { grid: { color: '#e9ecef' }, ticks: { color: '#495057' } }
+        }
+    }
+});
+
+// --- NEW CHARTS: GENERATING MECHANICAL LIVE GRAPHS ---
+const stageLabels = ['Arc Start', '5 s', '10 s', '15 s', '20 s', 'Arc Stop', 'Cooling (60 s)'];
+
+new Chart(document.getElementById('mechanicalLoadChart'), {
+    type: 'line',
+    data: {
+        labels: stageLabels.slice(0, 6), // Load data only maps up to Arc Stop stage
+        datasets: [{
+            label: 'Load Profiles (N)',
+            data: [125, 142, 138, 145, 140, 135],
+            borderColor: '#028090',
+            backgroundColor: 'rgba(2, 128, 144, 0.1)',
+            borderWidth: 3,
+            pointBackgroundColor: '#028090',
+            pointRadius: 5,
+            tension: 0.15
+        }]
+    },
+    options: {
+        responsive: true,
+        animation: { duration: 1800, easing: 'easeInOutQuart' },
+        plugins: {
+            title: { display: true, text: 'Load vs Time', color: '#212529', font: { size: 14, weight: 'bold' } }
+        },
+        scales: {
+            x: { grid: { color: '#e9ecef' }, ticks: { color: '#495057' } },
+            y: { 
+                min: 0, max: 200, grid: { color: '#e9ecef' }, ticks: { color: '#495057' },
+                title: { display: true, text: 'Load (N)', font: { weight: 'bold' } }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById('mechanicalDisplacementChart'), {
+    type: 'line',
+    data: {
+        labels: stageLabels,
+        datasets: [{
+            label: 'Displacement Profiles (mm)',
+            data: [0.02, 0.15, 0.38, 0.62, 0.85, 1.02, 0.48],
+            borderColor: '#118ab2',
+            backgroundColor: 'rgba(17, 138, 178, 0.1)',
+            borderWidth: 3,
+            pointBackgroundColor: '#118ab2',
+            pointRadius: 5,
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        animation: { duration: 1800, easing: 'easeInOutQuart' },
+        plugins: {
+            title: { display: true, text: 'Displacement vs Time', color: '#212529', font: { size: 14, weight: 'bold' } }
+        },
+        scales: {
+            x: { grid: { color: '#e9ecef' }, ticks: { color: '#495057' } },
+            y: { 
+                min: 0.0, max: 1.2, grid: { color: '#e9ecef' }, ticks: { color: '#495057' },
+                title: { display: true, text: 'Displacement (mm)', font: { weight: 'bold' } }
+            }
+        }
+    }
+});
+</script>
+</body>
+</html>
